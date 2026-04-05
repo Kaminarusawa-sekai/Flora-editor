@@ -1,0 +1,417 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ================= 全局设置与变量 ================= */
+:root {
+    /* 核心背景色 */
+    --bg-dark: #080a14;
+
+    /* 玻璃拟态颜色 */
+    --glass-bg: rgba(20, 25, 45, 0.5);
+    --glass-border: rgba(255, 255, 255, 0.08);
+    --glass-highlight: rgba(255, 255, 255, 0.15);
+
+    /* 霓虹主题色 */
+    --neon-cyan: #00f7ff;
+    --neon-cyan-glow: rgba(0, 247, 255, 0.6);
+    --neon-orange: #ff9d00;
+    --neon-orange-glow: rgba(255, 157, 0, 0.6);
+    --neon-purple: #d500f9;
+    --neon-purple-glow: rgba(213, 0, 249, 0.6);
+    --neon-red: #ff2a6d;
+    --neon-red-glow: rgba(255, 42, 109, 0.6);
+    --neon-blue: #0066ff;
+    --neon-green: #00ff88;
+    --neon-green-glow: rgba(0, 255, 136, 0.6);
+
+    /* 文本颜色 */
+    --text-white: #ffffff;
+    --text-dim: #8a95b3;
+    --text-code: #a9b7c6;
+
+    /* 字体 */
+    --font-main: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: "SF Mono", "Fira Code", Consolas, "Courier New", monospace;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background-color: var(--bg-dark);
+    color: var(--text-white);
+    font-family: var(--font-main);
+    height: 100vh;
+    overflow: hidden;
+}
+
+#app {
+    width: 100vw;
+    height: 100vh;
+}
+
+/* ================= 背景效果 ================= */
+.app-background {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background:
+        radial-gradient(circle at 20% 30%, rgba(41, 98, 255, 0.2) 0%, transparent 50%),
+        radial-gradient(circle at 80% 70%, rgba(255, 42, 109, 0.15) 0%, transparent 50%),
+        linear-gradient(135deg, #0a0e1a 0%, #1a1f35 100%);
+    filter: blur(80px);
+    z-index: -1;
+    pointer-events: none;
+}
+
+/* ================= 主布局容器 ================= */
+.main-container {
+    width: 100%;
+    height: calc(100vh - 80px); /* 留出底部控制栏空间 */
+    display: grid;
+    grid-template-columns: 220px 1fr 420px;
+    gap: 16px;
+    padding: 16px;
+}
+
+.right-container {
+    display: grid;
+    grid-template-rows: 1fr 1fr;
+    gap: 20px;
+}
+
+/* ================= 核心：玻璃拟态面板风格 ================= */
+.glass-panel {
+    background: var(--glass-bg);
+    backdrop-filter: blur(25px) saturate(120%);
+    -webkit-backdrop-filter: blur(25px) saturate(120%);
+    border-radius: 16px;
+    border: 1px solid var(--glass-border);
+    box-shadow:
+        0 20px 40px rgba(0, 0, 0, 0.4),
+        inset 0 1px 1px var(--glass-highlight);
+    overflow: hidden;
+    transition: all 0.3s ease;
+}
+
+/* 面板内部垂直布局（用于文件树、编辑器、图形面板） */
+.glass-panel.file-tree-panel,
+.glass-panel.code-editor-panel,
+.glass-panel.node-panel {
+    display: flex;
+    flex-direction: column;
+}
+
+/* 面板标题栏 */
+.panel-header {
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    color: var(--text-dim);
+    border-bottom: 1px solid var(--glass-border);
+    background: rgba(0, 0, 0, 0.15);
+    text-transform: uppercase;
+}
+
+.panel-header-spacer {
+    flex: 1;
+}
+
+.panel-content {
+    flex: 1;
+    overflow: auto;
+    position: relative;
+}
+
+/* 红绿灯控制点 */
+.traffic-lights {
+    display: flex;
+    gap: 6px;
+    margin-right: 12px;
+}
+
+.light {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    display: inline-block;
+}
+
+.light.red { background: #ff5f56; }
+.light.yellow { background: #ffbd2e; }
+.light.green { background: #27c93f; }
+
+/* 状态指示点 */
+.dot-indicator {
+    width: 8px;
+    height: 8px;
+    background: var(--text-dim);
+    border-radius: 50%;
+    box-shadow: 0 0 5px var(--text-dim);
+}
+
+.dot-indicator.active {
+    background: var(--neon-green);
+    box-shadow: 0 0 8px var(--neon-green-glow);
+}
+
+/* ================= 左侧：文件目录栏 ================= */
+.file-tree-panel .panel-content {
+    padding: 12px;
+    font-size: 13px;
+    color: var(--text-dim);
+}
+
+.tree-item {
+    padding: 8px 12px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-radius: 6px;
+    transition: all 0.2s;
+    margin-bottom: 2px;
+}
+
+.tree-item:hover {
+    color: var(--text-white);
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.tree-item.active {
+    color: var(--text-white);
+    background: rgba(255, 157, 0, 0.1);
+    border-right: 3px solid var(--neon-orange);
+}
+
+.tree-item.active::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 100%;
+    background: linear-gradient(90deg, var(--neon-orange-glow) 0%, transparent 100%);
+    opacity: 0.1;
+    pointer-events: none;
+}
+
+.tree-folder {
+    padding-left: 8px;
+}
+
+.tree-icon {
+    width: 16px;
+    text-align: center;
+    font-size: 14px;
+}
+
+.tree-icon.folder { color: var(--neon-cyan); }
+.tree-icon.file { color: var(--neon-orange); }
+
+/* ================= 中间：代码编辑器 ================= */
+.code-editor-panel {
+    display: flex;
+    flex-direction: column;
+}
+
+.editor-header {
+    padding: 0 !important;
+    background: rgba(0, 0, 0, 0.2) !important;
+    justify-content: space-between !important;
+}
+
+.editor-tab {
+    background: var(--glass-bg);
+    padding: 12px 20px;
+    border-top: 2px solid var(--neon-cyan);
+    color: var(--text-white);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    letter-spacing: 0.5px;
+}
+
+.editor-tab-icon {
+    color: var(--neon-orange);
+    text-shadow: 0 0 8px var(--neon-orange-glow);
+}
+
+.editor-controls {
+    padding-right: 15px;
+    color: var(--text-dim);
+    cursor: pointer;
+    display: flex;
+    gap: 12px;
+}
+
+.editor-controls span:hover {
+    color: var(--text-white);
+}
+
+.editor-content {
+    flex: 1;
+    overflow: hidden;
+    background:
+        radial-gradient(circle at 90% 10%, rgba(189, 0, 255, 0.05), transparent 40%),
+        radial-gradient(circle at 10% 90%, rgba(0, 247, 255, 0.05), transparent 40%);
+}
+
+.editor-footer {
+    padding: 8px 16px;
+    font-size: 11px;
+    color: var(--text-dim);
+    border-top: 1px solid var(--glass-border);
+    display: flex;
+    gap: 20px;
+    background: rgba(0, 0, 0, 0.2);
+}
+
+.editor-footer-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.editor-footer-item.success {
+    color: var(--neon-green);
+}
+
+.editor-footer-item.error {
+    color: var(--neon-red);
+}
+
+/* ================= 右侧：节点图面板 ================= */
+.node-panel .panel-header {
+    justify-content: space-between;
+}
+
+.node-canvas {
+    background: rgba(0, 5, 15, 0.3);
+    position: relative;
+    overflow: hidden;
+}
+
+/* ================= 滚动条样式 ================= */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.2);
+}
+
+/* ================= Monaco Editor 覆盖样式 ================= */
+.monaco-editor {
+    background: transparent !important;
+}
+
+.monaco-editor .margin {
+    background: transparent !important;
+}
+
+.monaco-editor-background {
+    background: transparent !important;
+}
+
+/* ================= Splitpanes 样式 ================= */
+.splitpanes__splitter {
+    background: transparent !important;
+    border: none !important;
+}
+
+.splitpanes__splitter:hover {
+    background: rgba(0, 247, 255, 0.3) !important;
+}
+
+.splitpanes--vertical > .splitpanes__splitter {
+    width: 4px !important;
+    margin: 0 8px;
+}
+
+/* ================= 底部浮动控制栏 ================= */
+.floating-controls {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 100;
+}
+
+/* ================= 彩虹圆环动画 ================= */
+.rainbow-ring {
+    background: conic-gradient(
+        from 0deg,
+        var(--neon-cyan),
+        var(--neon-purple),
+        var(--neon-orange),
+        var(--neon-green),
+        var(--neon-red),
+        var(--neon-blue),
+        var(--neon-cyan)
+    );
+    animation: rainbow-spin 4s linear infinite;
+}
+
+@keyframes rainbow-spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+/* ================= 发光效果 ================= */
+.glow-cyan {
+    color: var(--neon-cyan);
+    text-shadow: 0 0 8px var(--neon-cyan-glow);
+}
+
+.glow-orange {
+    color: var(--neon-orange);
+    text-shadow: 0 0 8px var(--neon-orange-glow);
+}
+
+.glow-purple {
+    color: var(--neon-purple);
+    text-shadow: 0 0 8px var(--neon-purple-glow);
+}
+
+.glow-green {
+    color: var(--neon-green);
+    text-shadow: 0 0 8px var(--neon-green-glow);
+}
+
+/* ================= 响应式 ================= */
+@media (max-width: 1200px) {
+    .main-container {
+        grid-template-columns: 1fr 380px;
+    }
+    .file-tree-panel {
+        display: none;
+    }
+}
+
+@media (max-width: 900px) {
+    .main-container {
+        grid-template-columns: 1fr;
+        grid-template-rows: 1fr 1fr;
+    }
+    .right-container {
+        display: none;
+    }
+}

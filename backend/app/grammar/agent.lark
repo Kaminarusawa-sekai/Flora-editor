@@ -1,0 +1,35 @@
+start: agent_def+
+
+// 支持可选的 Role 字段
+agent_def: "Class:" NAME _NL "ID:" ID _NL role_block? capability_block datascope_block subagents_block
+
+// 角色定义块
+role_block: "Role:" ROLE_TEXT _NL
+ROLE_TEXT: /[^\n]+/
+
+capability_block: "Capability:" _NL capability_line*
+capability_line: ">" CAP_TEXT _NL
+
+datascope_block: "DataScope:" _NL data_item*
+data_item: "-" NAME "#" "类型:" TYPE_NAME _NL
+
+// 子智能体块支持顺序和依赖
+subagents_block: "SubAgents:" _NL subagent_item*
+subagent_item: "-" "AgentRef:" NAME subagent_attrs? _NL
+
+// 子智能体属性 [seq: N] 或 [seq: N, depends: a, b, c]
+subagent_attrs: "[" subagent_attr ("," subagent_attr)* "]"
+subagent_attr: seq_attr | depends_attr
+seq_attr: "seq:" NUMBER
+depends_attr: "depends:" NAME_LIST
+NAME_LIST: NAME ("," NAME)*
+
+NAME: /[a-zA-Z_\u4e00-\u9fa5][a-zA-Z0-9_\u4e00-\u9fa5]*/
+ID: /[a-z_][a-z0-9_]*/
+TYPE_NAME: /[a-zA-Z0-9_()\[\], ]+/
+CAP_TEXT: /[^\n]+/
+NUMBER: /[0-9]+/
+_NL: /(\r?\n)+/
+
+%import common.WS_INLINE
+%ignore WS_INLINE

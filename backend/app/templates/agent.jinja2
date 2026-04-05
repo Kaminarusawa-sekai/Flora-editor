@@ -1,0 +1,12 @@
+Class: {{ class_name }}
+ID: {{ id }}
+{% if role %}Role: {{ role }}
+{% endif %}Capability:
+{% for line in capability %}> {{ line }}
+{% endfor %}
+DataScope:
+{% for item in data_scope %}- {{ item.field }} # 类型: {{ item.type }}
+{% endfor %}
+SubAgents:
+{% for config in sub_agent_configs %}- AgentRef: {{ config.agent_id }}{% if config.sequence > 0 or config.depends_on %} [{% if config.sequence > 0 %}seq: {{ config.sequence }}{% endif %}{% if config.sequence > 0 and config.depends_on %}, {% endif %}{% if config.depends_on %}depends: {{ config.depends_on | join(', ') }}{% endif %}]{% endif %}
+{% endfor %}
